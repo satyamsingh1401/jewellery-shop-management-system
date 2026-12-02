@@ -36,6 +36,7 @@ public class CustomerMapper {
         dto.setEmail(customer.getEmail());
         dto.setAddress(customer.getAddress());
         dto.setCreatedAt(customer.getCreatedAt());
+        dto.setActive(customer.isActive());
 
         return dto;
     }

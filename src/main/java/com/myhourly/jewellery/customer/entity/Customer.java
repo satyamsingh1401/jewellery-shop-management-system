@@ -57,6 +57,9 @@ public class Customer {
     @Column(nullable = false, length = 255)
     private String address;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private List<Order> orders = new ArrayList<>();
 

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.myhourly.jewellery.common.exception.BusinessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,7 +42,14 @@ public class OrderServiceImpl implements OrderService {
         Order order = new Order();
         order.setOrderNumber(generateOrderNumber());
         Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + request.getCustomerId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Customer not found with id: " + request.getCustomerId()));
+
+        if (!customer.isActive()) {
+            throw new BusinessException(
+                    "Cannot create an order for an inactive customer.");
+        }
+
         order.setCustomer(customer);
         order.setCreatedBy(request.getCreatedBy());
 
