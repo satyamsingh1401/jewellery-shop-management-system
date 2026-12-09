@@ -7,7 +7,7 @@ import com.myhourly.jewellery.customer.dto.CustomerResponseDto;
 import com.myhourly.jewellery.customer.entity.Customer;
 import com.myhourly.jewellery.customer.mapper.CustomerMapper;
 import com.myhourly.jewellery.customer.repository.CustomerRepository;
-
+import com.myhourly.jewellery.common.exception.DuplicateResourceException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -29,8 +29,17 @@ public class CustomerService {
 
 
     @Transactional
-    public CustomerResponseDto createCustomer(
-            CustomerRequestDto request) {
+    public CustomerResponseDto createCustomer(CustomerRequestDto request) {
+
+        if (customerRepository.existsByPhone(request.getPhone())) {
+            throw new DuplicateResourceException(
+                    "Customer with this phone number already exists.");
+        }
+
+        if (customerRepository.existsByEmailIgnoreCase(request.getEmail())) {
+            throw new DuplicateResourceException(
+                    "Customer with this email address already exists.");
+        }
 
         Customer customer = customerMapper.toEntity(request);
 
@@ -70,6 +79,17 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Customer not found with id: " + id));
+
+        if (customerRepository.existsByPhoneAndIdNot(request.getPhone(), id)) {
+            throw new DuplicateResourceException(
+                    "Customer with this phone number already exists.");
+        }
+
+        if (customerRepository.existsByEmailIgnoreCaseAndIdNot(
+                request.getEmail(), id)) {
+            throw new DuplicateResourceException(
+                    "Customer with this email address already exists.");
+        }
 
         customerMapper.updateEntity(customer, request);
 
