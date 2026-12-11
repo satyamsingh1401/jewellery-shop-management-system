@@ -4,9 +4,13 @@ import com.myhourly.jewellery.common.exception.BusinessValidationException;
 import com.myhourly.jewellery.reporting.dto.InventorySummaryResponse;
 import com.myhourly.jewellery.reporting.dto.StockLevelResponse;
 import com.myhourly.jewellery.reporting.service.InventoryReportService;
+import com.myhourly.jewellery.security.jwt.JwtAuthenticationFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,8 +25,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = InventoryReportController.class)
-@WithMockUser
+@WebMvcTest(controllers = InventoryReportController.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JwtAuthenticationFilter.class))
+@Import(ReportingControllerTestSecurity.class)
+@WithMockUser(roles = "ADMIN")
 class InventoryReportControllerTest {
 
     @Autowired

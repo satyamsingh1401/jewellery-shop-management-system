@@ -13,7 +13,9 @@ Read-only reporting over data owned by other modules. This module never writes t
 
 Validation errors return `400` with the shared `ApiError` body. Dates must not be in the future, `from <= to`, and a range spans at most 366 days.
 
-Security: none yet. Once Module 10 lands, the spec's permissions table says reports are ADMIN-only.
+Security: ADMIN-only (`@PreAuthorize("hasRole('ADMIN')")` on both controllers). Callers send the JWT from `POST /api/auth/login` as `Authorization: Bearer <token>`. No token returns `401`; `SALES_STAFF` gets `403`.
+
+Runtime dependency: the sales reports query `orders` / `order_items` (Order module) and the inventory report queries `inventory` (Inventory module). Until those modules are merged, the tables don't exist and those endpoints fail with a database error.
 
 ## Business rules
 

@@ -8,9 +8,13 @@ import com.myhourly.jewellery.reporting.dto.SalesRangeReportResponse;
 import com.myhourly.jewellery.reporting.dto.SalesSummaryResponse;
 import com.myhourly.jewellery.reporting.service.ProductSalesReportService;
 import com.myhourly.jewellery.reporting.service.SalesReportService;
+import com.myhourly.jewellery.security.jwt.JwtAuthenticationFilter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,8 +32,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(controllers = SalesReportController.class)
-@WithMockUser
+@WebMvcTest(controllers = SalesReportController.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = JwtAuthenticationFilter.class))
+@Import(ReportingControllerTestSecurity.class)
+@WithMockUser(roles = "ADMIN")
 class SalesReportControllerTest {
 
     private static final LocalDate FROM = LocalDate.of(2026, 10, 1);
