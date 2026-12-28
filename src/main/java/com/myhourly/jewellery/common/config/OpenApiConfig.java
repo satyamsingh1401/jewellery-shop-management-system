@@ -5,6 +5,9 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.util.List;
+import java.util.Set;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,6 +19,17 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfig {
 
     private static final String BEARER = "bearerAuth";
+
+    /**
+     * Endpoints that need no token (the permitAll API rules in SecurityConfig).
+     * Swagger UI must not send the saved token to them: an expired token would make
+     * the JWT filter reject a fresh login with 401.
+     */
+    static final Set<String> PUBLIC_PATHS = Set.of(
+            "/api/auth/login",
+            "/api/personal-upi/status",
+            "/api/payment-gateway/sandbox/webhook",
+            "/api/payment-gateway/live/webhook");
 
     @Bean
     public OpenAPI jewelleryShopOpenApi() {
@@ -30,5 +44,20 @@ public class OpenApiConfig {
                         .scheme("bearer")
                         .bearerFormat("JWT")))
                 .addSecurityItem(new SecurityRequirement().addList(BEARER));
+    }
+
+    /** Marks the public endpoints as "no token needed" (an empty security list). */
+    @Bean
+    public OpenApiCustomizer publicEndpointsWithoutToken() {
+        return openApi -> {
+            if (openApi.getPaths() == null) {
+                return;
+            }
+            openApi.getPaths().forEach((path, item) -> {
+                if (PUBLIC_PATHS.contains(path)) {
+                    item.readOperations().forEach(operation -> operation.setSecurity(List.of()));
+                }
+            });
+        };
     }
 }

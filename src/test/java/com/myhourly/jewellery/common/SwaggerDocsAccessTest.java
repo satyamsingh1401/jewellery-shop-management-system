@@ -10,6 +10,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -67,5 +69,31 @@ class SwaggerDocsAccessTest {
     @Test
     void onlyGetIsOpenedOnTheDocsPaths() throws Exception {
         assertThat(send("POST", "/v3/api-docs").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void loginNeedsNoTokenInTheDocsWhileOtherEndpointsDo() throws Exception {
+        JsonNode paths = JsonMapper.builder().build().readTree(send("GET", "/v3/api-docs").body()).get("paths");
+
+        JsonNode login = paths.get("/api/auth/login").get("post");
+        assertThat(login.has("security")).isTrue();
+        assertThat(login.get("security").isEmpty()).isTrue();
+
+        // Not overridden: the global bearerAuth requirement applies.
+        assertThat(paths.get("/api/orders").get("get").has("security")).isFalse();
+    }
+
+    @Test
+    void serverUrlFollowsTheHttpsProxyHeaders() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v3/api-docs"))
+                .header("X-Forwarded-Proto", "https")
+                .header("X-Forwarded-Host", "demo.example.com")
+                .header("X-Forwarded-Port", "443")
+                .GET()
+                .build();
+        String body = http.send(request, HttpResponse.BodyHandlers.ofString()).body();
+
+        String serverUrl = JsonMapper.builder().build().readTree(body).get("servers").get(0).get("url").asText();
+        assertThat(serverUrl).isEqualTo("https://demo.example.com");
     }
 }
