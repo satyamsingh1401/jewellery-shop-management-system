@@ -36,9 +36,10 @@ The application follows a modular monolithic architecture. All business modules 
 
 ## Prerequisites
 
-- Compatible JDK
-- Maven
-- MySQL
+- JDK 21
+- Maven (or the included `./mvnw` wrapper)
+- MySQL 8
+- Apache Kafka (a local broker on `localhost:9092`), or Docker Desktop to run MySQL and Kafka for you
 - Git
 - IntelliJ IDEA&#x20;
 - Postman
@@ -46,11 +47,11 @@ The application follows a modular monolithic architecture. All business modules 
 ## Getting Started
 
 1. Clone this repository.
-2. Create a local MySQL database.
-3. Configure database credentials using environment variables or a local, untracked configuration file.
-4. Run database migrations.
-5. Build and test the application with `mvn clean verify`.
-6. Start the application using `mvn spring-boot:run`.
+2. Start MySQL and Kafka locally, or use Docker (see [Run with Docker](#run-with-docker)).
+3. Create an empty MySQL database. There is no separate migration step: Hibernate creates and updates the tables on start (`spring.jpa.hibernate.ddl-auto=update`).
+4. Set the environment variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DRIVER_CLASS_NAME`, `JWT_SECRET`, `JWT_EXPIRATION`, `CORS_ALLOWED_ORIGINS` and `KAFKA_BOOTSTRAP_SERVERS`, plus `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` for the first admin (see the local MySQL notes below).
+5. Build and test with `./mvnw clean verify`. Tests need no MySQL or Kafka; they use an in-memory H2 profile.
+6. Start the application with `./mvnw spring-boot:run` and open Swagger UI at `http://localhost:8080/swagger-ui.html`.
 
 ## API documentation
 
@@ -80,9 +81,11 @@ On a platform, set the same environment variables as for a local run (`DB_URL`, 
 `DB_DRIVER_CLASS_NAME`, `JWT_SECRET`, `JWT_EXPIRATION`, `CORS_ALLOWED_ORIGINS`, `KAFKA_BOOTSTRAP_SERVERS`,
 `INITIAL_ADMIN_*`). The app uses the platform's `PORT` (default 8080). `CORS_ALLOWED_ORIGINS` accepts patterns,
 for example `https://*.vercel.app`.
-```
+
 ## Project Structure
-jewellery-shop-management/
+
+```
+jewellery-shop-management-system/
 ├── pom.xml
 ├── src/
 │   ├── main/
@@ -111,9 +114,10 @@ jewellery-shop-management/
 │   │   └── resources/
 │   │       └── application.properties
 │   └── test/
-│       └── java/com/company/jewellery/
+│       └── java/com/myhourly/jewellery/
 └── README.md
 ```
+
 ## Contribution Guidelines
 
 - Create a feature branch for each task.
@@ -129,7 +133,9 @@ Developed by a 10-member team, coordinated by the project team lead.
 
 ## Project Status
 
-Under development.
+All planned modules (authentication, products, metal rates, inventory, customers, orders,
+billing, payments, notifications, reports and audit) are merged into `main`. The backend
+runs locally, with Docker Compose, or on a cloud platform such as Railway or Render.
 
 ## Payment integration branch
 
@@ -166,8 +172,9 @@ The empty scratch schema remains available after the test tables are dropped.
 
 For a normal local MySQL run, use environment variables `DB_URL`, `DB_USERNAME`,
 `DB_PASSWORD`, `JWT_SECRET` (a Base64-encoded key of at least 32 random bytes),
-`JWT_EXPIRATION` (milliseconds) and `CORS_ALLOWED_ORIGINS`. Existing private
-`application-local.properties` overrides are still imported. On a database with
+`JWT_EXPIRATION` (milliseconds) and `CORS_ALLOWED_ORIGINS`. A private
+`src/main/resources/application-local.properties` is git-ignored but is not loaded
+automatically; use environment variables instead. On a database with
 no administrator, also set `INITIAL_ADMIN_NAME`, `INITIAL_ADMIN_EMAIL` and
 `INITIAL_ADMIN_PASSWORD`. Keep their values private; never reuse the test
 configuration for normal runs. Start with `./mvnw spring-boot:run`.
