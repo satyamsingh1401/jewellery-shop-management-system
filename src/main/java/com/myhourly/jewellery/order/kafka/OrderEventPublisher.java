@@ -49,7 +49,7 @@ public class OrderEventPublisher {
         if (future != null) {
             future.whenComplete((result, error) -> {
                 if (error != null) {
-                    log.error("Failed to publish {} for order {}; stock was not updated",
+                    log.error("Failed to publish {} for order {}; the order and stock are saved, only this event was not sent",
                             event.eventType(), event.orderId(), error);
                 } else {
                     log.info("Published {} for order {}", event.eventType(), event.orderId());
